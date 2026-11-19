@@ -89,11 +89,16 @@ $
 v(r) = v^"SR" (bold(r)) + v^"LR" (bold(r)) = ("erfc"(omega r))/r + "erf"(omega r)/r.
 $
 
-
 #figure(image("/public/images/ewald-summations/erfc.png"), caption: [])<erfc>
 
 
-The $"erf"$ and $"erfc"$ functions derive from the integral of a Gaussian PDF. With these functions we can split a short from a long range contribution with the sum still representing our full coulomb operator. Going back to our two electron integral 
+The $"erf"$ and $"erfc"$ functions (see #link("https://en.wikipedia.org/wiki/Error_function")[Error function]) derive from the integral of a Gaussian PDF 
+
+$
+"erf"(x) = 2/sqrt(pi) integral_0^x e^(-t^2) dif t
+$
+
+and $omega$ defines the separation ratio. With these functions we can split a short from a long range contribution with the sum still representing our full coulomb operator. Going back to our two electron integral 
 
 $
 (b_1 b_2|b_3 b_4) &= integral.double_Omega dif r_1 dif r_2 Phi^*_b_1 (bold(r_1)) Phi_b_2 (bold(r_1)) times v (bold(r_1 - r_2)) times Phi^*_b_3 (bold(r_2)) Phi_b_4 (bold(r_2)) 
@@ -111,3 +116,69 @@ $
 $
 
 #figure(image("/public/images/ewald-summations/short_vs_long_range.png"))<short-vs-long-range>
+
+=== The Long Range Part
+The long-range contribution can be evaluated in reciprocal space as
+$
+(mu nu|lambda sigma)^"LR" = 1/Omega sum_(bold(G) != 0) rho_(mu nu)(-bold(G)) med v^"LR" (bold(G)) med rho_(lambda sigma)(bold(G)).
+$
+
+To determine $v^"LR"$ we can reuse much of the derivation laid out in #link(url-base+"article/reciprocal-space-coulomb")[another article], which derived
+$
+v(bold(G)) = (4 pi)/abs(bold(G))^2, quad bold(G) != 0
+$
+for a single point charge per cell in a uniform neutralizing background. Replacing the point charge by a general normalized charge distribution $rho$ only changes the right-hand side of the periodic Poisson equation,
+$
+- laplacian v_"per" (bold(r)) = 4 pi [rho_"per" (bold(r)) - 1/Omega]
+quad => quad
+v(bold(G)) = (4 pi rho_bold(G))/abs(bold(G))^2, quad bold(G) != 0,
+$
+where the point charge corresponds to $rho_bold(G) = 1$.
+
+We now need the charge density whose potential is the long-range part
+$
+"erf"(omega r)/r.
+$
+
+This is a normalized Gaussian (one can check that $- laplacian "erf"(omega r) \/ r = 4 pi rho_omega$)
+$
+rho_omega (bold(r)) = (omega/sqrt(pi))^3 e^(-omega^2 abs(bold(r))^2).
+$
+
+Its Fourier coefficients are
+$
+rho_bold(G) &= integral_"cell" e^(-i bold(G) dot bold(r)) sum_bold(T) rho_omega (bold(r) - bold(T)) med dif^3 bold(r) \
+&= integral_(RR^3) e^(-i bold(G) dot bold(r)) rho_omega (bold(r)) med dif^3 bold(r) \
+&= (omega/sqrt(pi))^3 integral_(RR^3) e^(-i bold(G) dot bold(r) - omega^2 abs(bold(r))^2) med dif^3 bold(r),
+$
+where the second line uses $e^(i bold(G) dot bold(T)) = 1$: the translated copies of the Gaussian, each restricted to the cell, tile all of space.
+
+From here we can #link("https://en.wikipedia.org/wiki/Completing_the_square")[complete the square] (here in the $x$ direction)
+$
+underbrace(omega^2 x^2 + i G_x x, "minus our exponent") = omega^2 (x + (i G_x)/(2 omega^2))^2 + (G_x^2)/(4 omega^2)
+$
+so we can write
+$
+e^(-omega^2 x^2 - i G_x x) = e^(-G_x^2 \/ 4 omega^2) med e^(-omega^2 (x + i G_x \/ 2 omega^2)^2).
+$
+
+yielding
+
+$
+rho_bold(G) &= (omega/sqrt(pi))^3 integral_(RR^3)  e^(-G_x^2 \/ 4 omega^2) med e^(-omega^2 (x + i G_x \/ 2 omega^2)^2) med dif^3 bold(r) \
+ &=  e^(-abs(bold(G))^2 \/ 4 omega^2) (omega/sqrt(pi))^3 integral_(RR^3) e^(-omega^2 (x + i G_x \/ 2 omega^2)^2) med dif^3 bold(r),
+$
+
+and evaluating the integral yields 
+$
+rho_bold(G) &=  e^(-bold(G)^2 \/ 4 omega^2) (omega/sqrt(pi))^3 [(sqrt(pi)/omega)_x (sqrt(pi)/omega)_y (sqrt(pi)/omega)_z]\
+ &=  e^(-abs(bold(G))^2 \/ 4 omega^2) cancel((omega/sqrt(pi))^3 (sqrt(pi)/omega)^3)
+$
+
+Now we have all the ingredients to define our Long Range term for the ERI
+
+$
+(mu nu|lambda sigma)^"LR" &= 1/Omega sum_(bold(G) != 0) rho_(mu nu)(-bold(G)) med v^"LR" (bold(G)) med rho_(lambda sigma)(bold(G)) \
+&= 1/Omega sum_(bold(G) != 0) rho_(mu nu)(-bold(G)) med (4 pi rho_bold(G))/abs(bold(G))^2  med rho_(lambda sigma)(bold(G)) \
+&= (4 pi)/Omega sum_(bold(G) != 0) rho_(mu nu)(-bold(G)) med (e^(-abs(bold(G))^2 \/ 4 omega^2))/abs(bold(G))^2  med rho_(lambda sigma)(bold(G)) \
+$

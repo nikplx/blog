@@ -1,4 +1,5 @@
 #import "/typ/templates/blog.typ": *
+#import "../../templates/env.typ": url-base
 #show: main.with(
   title: "Supercell ISDF",
   desc: [],
@@ -139,22 +140,9 @@ $
 
 where $compose$ denotes a hadamard product between the matrices. 
 *This only works as long as our grid we apply the transformation along (i.e. $g,h$) is evenly spaced!*
-Since this is the case, we can find the Fourier transformed Coulomb function as by expanding the standard Coulomb function as a Fourier series over the reciprocal lattice vectors $G$
-$
-v(bold(r)) = 1/abs(bold(r)) = sum_G v_G e^(i G dot r)
-$
 
-which we can plug into Poissons equation
-
+Since this is the case, we can find the Fourier transformed Coulomb function as by expanding the standard Coulomb function as a Fourier series over the reciprocal lattice vectors $G$. As layed out in #link(url-base+"article/reciprocal-space-coulomb")[another Article] we can derive a Fourier transformed version of the Periodic Coulomb Potential assuming an uniform charge background
 $
-nabla^2 v(bold(r)) &= -4 pi delta (r) \
-nabla^2 sum_G v_G e^(i G dot r) &= -4 pi  sum_G e ^(i G dot r).
-$
-
-Here we also expanded the Dirac delta. Now we can let the Laplace operator act on the expanded version and it pulls down two times $i G$, so we get 
-$
-sum_G (i G) (i G) v_G space cancel(e^(i G dot r)) &= -4 pi cancel(sum_G e^(i G dot r)) \
-sum_G -abs(G)^2 v_G space &= -4 pi \
 v_G &= (4 pi) / (abs(G)^2) 
 $
 where $bold(G_g)$ is the reciprocal space lattice vectors at grid point $g$. 
