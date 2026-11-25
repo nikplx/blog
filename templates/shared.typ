@@ -4,6 +4,9 @@
 #import templates: *
 #import "mod.typ": *
 #import "theme.typ": *
+#import "../packages/bib.typ" as bib
+#import "../packages/bib.typ": bibliography
+#import "../packages/math-aside.typ": math-aside
 
 // Metadata
 #let is-html-target = is-html-target()
@@ -257,9 +260,18 @@
   show-outline: true,
   archive-indices: (),
   archive-creator: default-archive-creator,
+  bib-file: none,
   body,
 ) = {
   let is-same-kind = build-kind == kind
+
+  if bib-file != none {
+    bib.bibliography-auto(bib-file)
+  }
+
+  // Intercept `@key` citations. This must stay at the top level: show rules
+  // declared inside an `if` block only apply within that block.
+  show ref: it => if sys-is-html-target { bib.render-ref(it) } else { it }
 
   show: it => if is-same-kind {
     // set basic document metadata
@@ -389,5 +401,9 @@
     archive-creator(archive-indices, body)
   } else {
     body
+  }
+
+  if is-same-kind and sys-is-html-target {
+    bib.references-if-needed()
   }
 }

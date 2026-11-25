@@ -282,3 +282,239 @@ figcaption {
 .block-list.accent > li {
   border-left: 2.5px solid var(--accent);
 }
+
+/* -------------------------------------------------------------------------
+   Bibliography
+   ------------------------------------------------------------------------- */
+
+.prose .bib-cite {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: super;
+  padding: 0 0.08em;
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.prose .bib-cite:hover {
+  color: var(--accent-dark);
+  text-decoration: underline;
+}
+
+.references {
+  margin-top: 3.5rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--raw-bg-color);
+  font-size: 0.94em;
+}
+
+.references h2 {
+  font-size: 1.3em;
+  margin-block-start: 0;
+  margin-block-end: 0.8em;
+}
+
+.reference-list {
+  padding-left: 1.7em;
+  margin: 0;
+}
+
+.reference-list li {
+  margin-block-end: 0.65em;
+}
+
+.reference:target {
+  background: var(--raw-bg-color);
+  border-radius: 4px;
+}
+
+#references,
+.reference {
+  scroll-margin-top: 2rem;
+}
+
+/* -------------------------------------------------------------------------
+   Math asides
+   ------------------------------------------------------------------------- */
+
+.math-aside {
+  display: inline;
+}
+
+.math-aside-trigger {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2em;
+  margin: 0;
+  padding: 0 0.12em;
+  border: 0;
+  border-bottom: 1px dotted var(--accent);
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.math-aside-trigger:hover {
+  background: var(--raw-bg-color);
+}
+
+.math-aside-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.math-aside-trigger::after {
+  content: "i";
+  display: inline-grid;
+  place-items: center;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--main-bg-color);
+  font-family: var(--vp-font-family-base);
+  font-size: 0.62em;
+  font-weight: 700;
+  line-height: 1;
+  transform: translateY(-0.25em);
+}
+
+.math-aside-math {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.math-aside-math .inline-equation {
+  margin: 0;
+}
+
+.math-aside-dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(30rem, 100vw);
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 0;
+  border: none;
+  border-left: 1px solid var(--raw-bg-color);
+  background: var(--main-bg-color);
+  color: var(--main-color);
+  box-shadow: -12px 0 40px rgb(0 0 0 / 0.18);
+  overflow: hidden;
+}
+
+.math-aside-dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+.math-aside-dialog[open] {
+  animation: math-aside-slide-in 180ms ease-out;
+}
+
+.math-aside-dialog-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.math-aside-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--raw-bg-color);
+  background: var(--main-bg-color);
+}
+
+.math-aside-dialog-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.math-aside-close {
+  all: unset;
+  display: inline-grid;
+  place-items: center;
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+  color: var(--gray-color);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.math-aside-close:hover {
+  color: var(--main-color);
+  background: var(--raw-bg-color);
+}
+
+.math-aside-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.math-aside-dialog-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+}
+
+.math-aside-dialog-content > :first-child {
+  margin-top: 0;
+}
+
+.math-aside-dialog-content .inline-equation {
+  margin: 0;
+}
+
+@keyframes math-aside-slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes math-aside-slide-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .math-aside-dialog {
+    inset: auto 0 0 0;
+    width: 100%;
+    height: min(80dvh, 44rem);
+    border-top: 1px solid var(--raw-bg-color);
+    border-left: none;
+    border-radius: 1rem 1rem 0 0;
+    box-shadow: 0 -12px 40px rgb(0 0 0 / 0.2);
+  }
+
+  .math-aside-dialog[open] {
+    animation-name: math-aside-slide-up;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .math-aside-dialog[open] {
+    animation: none;
+  }
+}

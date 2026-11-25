@@ -177,5 +177,68 @@ const pdfArchives = await getCollection("archive");
       {tags && <TagList tags={tags} />}
     </main>
     <Footer />
+
+    <dialog
+      id="math-aside-dialog"
+      class="math-aside-dialog"
+      aria-labelledby="math-aside-dialog-title"
+    >
+      <div class="math-aside-dialog-inner">
+        <header class="math-aside-dialog-header">
+          <h2 id="math-aside-dialog-title">Detailed explanation</h2>
+          <button
+            type="button"
+            class="math-aside-close"
+            aria-label="Close explanation">×</button
+          >
+        </header>
+        <div class="math-aside-dialog-content"></div>
+      </div>
+    </dialog>
+
+    <script>
+      (() => {
+        const dialog = document.getElementById("math-aside-dialog");
+        if (!(dialog instanceof HTMLDialogElement)) return;
+        const title = dialog.querySelector("#math-aside-dialog-title");
+        const content = dialog.querySelector(".math-aside-dialog-content");
+        const closeButton = dialog.querySelector(".math-aside-close");
+        let lastTrigger = null;
+
+        document.querySelectorAll(".math-aside-trigger").forEach((trigger) => {
+          trigger.addEventListener("click", () => {
+            const aside = trigger.closest(".math-aside");
+            const template = aside?.querySelector(
+              "template.math-aside-template",
+            );
+            if (!template) return;
+
+            content.replaceChildren(template.content.cloneNode(true));
+            const asideTitle = template.getAttribute("data-title");
+            if (title && asideTitle) title.textContent = asideTitle;
+
+            lastTrigger = trigger;
+            trigger.setAttribute("aria-expanded", "true");
+            dialog.showModal();
+            closeButton?.focus();
+          });
+        });
+
+        dialog.addEventListener("close", () => {
+          lastTrigger?.setAttribute("aria-expanded", "false");
+          lastTrigger?.focus({ preventScroll: true });
+          lastTrigger = null;
+          content.replaceChildren();
+        });
+
+        // Clicking the dimmed backdrop closes the drawer. Clicks inside the
+        // panel target its inner elements, not the dialog itself.
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+
+        closeButton?.addEventListener("click", () => dialog.close());
+      })();
+    </script>
   </body>
 </html>
