@@ -84,6 +84,14 @@ h5 :target,
 h6 :target {
   scroll-margin-top: 1.25em;
 }
+/* Heading permalink hashes are floated left with zero width so the heading
+   text itself sits beside them (see --heading-hash-offset-*). Clearing the
+   heading directly would push it below its own hash onto a new line, so
+   clear the floated hash wrapper instead: it drops below any earlier
+   float (e.g. .float-figure) while staying adjacent to its heading. */
+div:has(> .shiroa-heading-hash) {
+  clear: both;
+}
 h1 {
   font-size: 2.75em;
   margin-block-start: 0em;
@@ -239,6 +247,42 @@ nav a:hover,
 
 figcaption {
   text-align: center;
+}
+.subfigure-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5em;
+}
+.subfigure-panel {
+  flex-basis: 0;
+  min-width: min(100%, 12em);
+}
+.subfigure-panel img {
+  max-width: 100%;
+  height: auto;
+}
+.float-figure {
+  max-width: 100%;
+}
+.float-figure-right {
+  float: right;
+  margin: 0 0 1em 1.5em;
+}
+.float-figure-left {
+  float: left;
+  margin: 0 1.5em 1em 0;
+}
+.float-figure img {
+  max-width: 100%;
+  height: auto;
+}
+.float-figure figcaption {
+  font-size: 0.9em;
+}
+.subfigure-caption {
+  text-align: center;
+  font-size: 0.9em;
 }
 .code-image svg {
   max-width: 100%;

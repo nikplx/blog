@@ -7,6 +7,7 @@
 #import "../packages/bib.typ" as bib
 #import "../packages/bib.typ": bibliography
 #import "../packages/math-aside.typ": math-aside
+#import "../packages/subfigure.typ": side-by-side, float-figure
 
 // Metadata
 #let is-html-target = is-html-target()

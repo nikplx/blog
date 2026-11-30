@@ -3,25 +3,28 @@
 #import "../../templates/env.typ": url-base
 
 #show: main.with(
-  title: "K-Points",
+  title: "Bloch's Theorem + Intro to K-Points",
   desc: [],
-  date: "2026-11-09",
+  date: "2026-11-10",
   tags: (
     blog-tags.electronic-structure,
     blog-tags.tensor-decomposition,
   ),
 )
 
+= K-Points
 
-We want to explain here what k-points are and how one can use the translational symmetry of a given Hamiltonian. A good starting point is thinking about an infinite one-dimensional line of hydrogen atoms. @1dline depicts such a chain. We assume that this line is infinite in both directions and define a lattice translation operator
+== Translations and Bloch's Theorem
+
+We want to explain here what k-points are and how one can use the translational symmetry of a given Hamiltonian. A good starting point is thinking about an infinite one-dimensional line of hydrogen atoms with one orbital per site. @1dline depicts such a chain. We assume that this line is infinite in both directions and define a lattice translation operator
 $
-hat(T) Psi(x) = Psi(x+T)
+hat(T)_a Psi(x) = Psi(x+a)
 $
  
-Without a deep dive, we *assume that our Hamiltonian is invariant to translation*. While this assumption holds for our model system, it does not hold for solid state systems in general (think of amorphous materials or randomly doped crystalls). With our assumption we find that the Hamiltonian must commute with this translation operator
+Without a deep dive, we *assume that our Hamiltonian is invariant to translation*. While this assumption holds for our model system, it does not hold for solid state systems in general (think of amorphous materials or randomly doped crystals). With our assumption we find that the Hamiltonian must commute with this translation operator
 
 $
-hat(T) hat(H)  Psi(x) = hat(H) hat(T) Psi(x) -> [hat(T), hat(H)] = hat(T) hat(H) - hat(H) hat(T) = 0
+hat(T)_a hat(H)  Psi(x) = hat(H) hat(T)_a Psi(x) -> [hat(T)_a, hat(H)] = hat(T)_a hat(H) - hat(H) hat(T)_a = 0
 $
 
 #figure(image("../../public/images/kpoints/1dline.png"))<1dline>
@@ -62,5 +65,49 @@ Psi(x + n a) = lambda^n Psi(x).
 $
 For $abs(lambda) > 1$ the state would blow up for $n -> +infinity$, for $abs(lambda) < 1$ for $n -> -infinity$. A bulk state therefore needs $abs(lambda) = 1$, i.e. $lambda = e^(i theta)$. Since successive translations multiply the factors, the phase *adds up*: after $n$ cells it is $n theta$. Calling the phase per unit length $k := theta \/ a$ gives
 $
-Psi(x + n a) = e^(i k n a) Psi(x).
+Psi(x + n a) = e^(i n theta) Psi(x) = e^(i k n a) Psi(x).
 $
+
+@phaseangle illustrates this phase rotation of $k = theta\/a$ with one arrow per site. The density $abs(Psi(x))^2$ is depicted as a Gaussian that remains unchanged when translating from site to site.
+
+#figure(image("../../public/images/kpoints/phaseangle.png"), caption: [])<phaseangle>
+
+On our infinite line, $k$ is a continuous value which defines a kind of sinusoidal envelope (blue dotted line in @ksweep). Choosing $k=0$ zero implies no change in phase while positive and negative values imply going "left" or "right" on the unit circle of the phase. Note that while there exist infinitely many values and while $k$ is not bounded, values differing by $2\pi/a$ give identical arrows on every site. Turning by more than 180° in one direction is the same as turning by less than 180° in the other, so all distinct states are covered by  $k a in (-pi, pi]$. This intervall is called the *first Brillouine Zone*.
+
+#figure(image("../../public/images/kpoints/ksweep.gif"), caption: [
+  Sweep through $k a in [-pi, pi]$ showing the real part of the phase factor. Read it as a sideview of @phaseangle.
+])<ksweep>
+
+== Born-von Karman Boundary Conditions and Hückel Theory
+
+The continuous nature of $k$ in the infinite crystal implies that a given (infinite) crystals wavefunction is made up from infinitely many $k$ values which is usually not great for computations. A natural approximation therefore is to sample the $k$ space. We can achieve this by only using values of $k$ that make the arrow "wrap around" to the origin of the unit circle after an integer amount of translations $N$. This requirement can be written as
+
+$
+Psi(x + N_k a) = Psi(x).
+$
+
+With this assumption it is possible to model our infinite line as a circle in which we just find our initial site again after the phase "wraps around". If we define a finite $N_k$ we set an amount of "cells" (in our picture a cell only holds our one site) as well as the maximum allowed periodicity of the envelope (see @ksweep blue dotted line). When restricting us in this way with $N_k =8$ we gain exactly $8$ ways in which our angle can vary so that it arrives back at $n=0$. This is depicted in @bvkboundaries where after $N_k = 8$ translations the phase arrives back at 0. Note that @bvkboundaries should not be interpreted in a way that bends our 1D line in any way. It is just meant metaphorically in a way that after $N_k$ translations we find ourself back where we started.
+
+#figure(image("../../public/images/kpoints/bvkboundaries.png"), caption: [
+  Infinite hydrogen chain modelled with Born-von Karman boundary conditions where the phase wraps around after $N_k=8$ translations.
+])<bvkboundaries>
+
+#side-by-side[
+  #figure(image("../../public/images/kpoints/h8mo.png"), caption:[Hückel $H_8$ energy ladder. Each level's $k a$ value and degeneracy matches the corresponding ring state in @bvkboundaries. ])<h8mo>
+][
+  @bvkboundaries suspiciously looks just like a $H_8$ ring modelled in #link(" https://en.wikipedia.org/wiki/H%C3%BCckel_method")[Hückel Theory]. In this approximate tight binding / nearest neighbor method we model only the interactions between neighboring orbitals as well as their self interaction and assume the neighbor overlap to be $S = 1$. Note that this Hückel method would predict a set of discrete Molecular Orbitals with energetic degeneracies between the $k$ and $-k$ cases, as shown in @h8mo. In the figure $alpha$ and $beta$ denote the self interaction and interaction with a neighbor respectively. Keep this in mind as it will be important to know that even in seemingly infinite systems we see *multiple* discrete orbitals labelled by $k$ for *only one basis function*!
+  
+  This outcome also nicely underlines the observations about commuting operators we made in the math aside: In cases where eigenstates of one operator (here $hat(H)$) are degenerate, we can use the eigenvalues of the other operator to label them. In our case we can clearly see that energetically degenerate solutions have different $k$ labels.
+
+  In this way we now drew a sample of size $8$ from the first Brillouine Zone $k a in (-pi, pi]$. But what happens if we make our sample bigger?
+  
+  ]
+
+  == Energy Bands
+  If we now increase the size of our Born-von Karman cell, we will add new K-Points that sample the Brillouine Zone. In turn we will add new discrete energy levels to you MO schema from @h8mo. In the limit of $N_K -> infinity$ we will also approach our real (infinitely large) target system i.e. our original hydrogen chain. 
+  An animated version of this can be found in @bandstruct where we can see that the discrete energy levels of the orbital form a continuous band in the thermodynamic limit. This is called an *energy band*. If we were to add more orbitals to our primitive unit cell (which we will do later) we would find on continuous band for each of our orbtials.
+
+  #figure(image("../../public/images/kpoints/bandstruct.gif"))<bandstruct>
+
+  == Higher Dimensions
+

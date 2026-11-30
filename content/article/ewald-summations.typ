@@ -5,9 +5,9 @@
 #set math.equation(supplement: [Eq.], numbering: "(1)")
 
 #show: main.with(
-  title: "Ewald Summation",
+  title: "Range Separation in the Coulomb Interaction",
   desc: [],
-  date: "2026-11-09",
+  date: "2026-11-11",
   tags: (
     blog-tags.electronic-structure,
   ),

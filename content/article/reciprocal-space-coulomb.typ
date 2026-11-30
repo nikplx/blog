@@ -2,7 +2,7 @@
 #import "/typ/packages/physica.typ": *
 
 #show: main.with(
-  title: "Reciprocal Space Coulomb",
+  title: "Periodic Coulomb Interaction",
   desc: [],
   date: "2026-11-10",
   tags: (
