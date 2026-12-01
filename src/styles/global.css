@@ -310,6 +310,23 @@ figcaption {
 .typst-doc [stroke="#000000"] {
   stroke: var(--main-color);
 }
+
+/* Diagrams exported from Typst's `image()` function are plotted on a white
+   background with black ink. In dark mode, inverting turns the white
+   background pure black and the ink pure white; blending the result with
+   `lighten` against the page's own background (showing through behind the
+   image, since nothing in between paints over it) then lifts that black up
+   to exactly --main-bg-color, while the now-white ink and any accent colors
+   stay above it untouched.
+   Equations and other vector content are rendered as inline <svg>, not
+   <img>, and already get their own recolor rule above, but SVGs referenced
+   via <img> (a literal .svg file or a data: URI) are excluded here too,
+   since inverting them would fight that recoloring instead of complementing
+   it. */
+:root.dark .prose img:not([src$=".svg"]):not([src^="data:image/svg"]) {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: lighten;
+}
 .block-list,
 .block-list li {
   margin: 0;

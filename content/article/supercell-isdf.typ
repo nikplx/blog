@@ -3,7 +3,7 @@
 #show: main.with(
   title: "Supercell ISDF",
   desc: [],
-  date: "2026-08-29",
+  date: "2026-11-27",
   tags: (
     blog-tags.electronic-structure,
     blog-tags.tensor-decomposition,

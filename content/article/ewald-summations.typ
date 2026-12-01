@@ -5,7 +5,7 @@
 #set math.equation(supplement: [Eq.], numbering: "(1)")
 
 #show: main.with(
-  title: "Range Separation in the Coulomb Interaction",
+  title: "Coulomb Range Separation",
   desc: [],
   date: "2026-11-11",
   tags: (
