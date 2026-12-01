@@ -4,6 +4,10 @@
 #import templates: *
 #import "mod.typ": *
 #import "theme.typ": *
+#import "../packages/bib.typ" as bib
+#import "../packages/bib.typ": bibliography
+#import "../packages/math-aside.typ": math-aside
+#import "../packages/subfigure.typ": side-by-side, float-figure
 
 // Metadata
 #let is-html-target = is-html-target()
@@ -16,7 +20,7 @@
 // #let default-kind = "monthly"
 
 #let build-kind = sys.inputs.at("build-kind", default: default-kind)
-#let math-render = sys.inputs.at("math-render", default: "mathml")
+#let math-render = sys.inputs.at("math-render", default: "svg")
 
 #let text-fonts = (
   "Libertinus Serif",
@@ -42,6 +46,18 @@
 #let div-frame(content, attrs: (:), tag: "div") = html.elem(tag, html.frame(content), attrs: attrs)
 #let span-frame = div-frame.with(tag: "span")
 #let p-frame = div-frame.with(tag: "p")
+
+/// Renders an inline equation frame, nudging it down via `vertical-align`
+/// by however far its ink dips below the baseline (e.g. a fraction's
+/// denominator), so it lines up with the surrounding text instead of
+/// sitting bottom-anchored on its own full ink box.
+#let inline-equation-frame(it, attrs: (:)) = context {
+  let total = measure(it).height
+  let ascent = measure(text(bottom-edge: "baseline", it)).height
+  let descent = (total - ascent) / 1pt
+  let style = "vertical-align: -" + str(calc.round(descent, digits: 2)) + "pt;"
+  span-frame(attrs: attrs + ("style": style), it)
+}
 
 // defaults
 #let (
@@ -84,7 +100,10 @@
 
 #let equation-rules(body) = {
   show math.equation.where(block: true): it => p-frame(attrs: ("class": "block-equation", "role": "math"), it)
-  show math.equation.where(block: false): it => span-frame(attrs: ("class": "inline-equation"), it)
+  show math.equation.where(block: false): it => {
+    set text(top-edge: "bounds", bottom-edge: "bounds")
+    inline-equation-frame(it, attrs: ("class": "inline-equation"))
+  }
   show math.equation: set text(weight: 400, fill: black)
   body
 }
@@ -106,8 +125,8 @@
     theme-frame(
       tag: "span",
       theme => {
-        set text(fill: theme.main-color)
-        span-frame(attrs: (class: "inline-equation"), it)
+        set text(fill: theme.main-color, top-edge: "bounds", bottom-edge: "bounds")
+        inline-equation-frame(it, attrs: (class: "inline-equation"))
       },
     )
   } else {
@@ -257,9 +276,18 @@
   show-outline: true,
   archive-indices: (),
   archive-creator: default-archive-creator,
+  bib-file: none,
   body,
 ) = {
   let is-same-kind = build-kind == kind
+
+  if bib-file != none {
+    bib.bibliography-auto(bib-file)
+  }
+
+  // Intercept `@key` citations. This must stay at the top level: show rules
+  // declared inside an `if` block only apply within that block.
+  show ref: it => if sys-is-html-target { bib.render-ref(it) } else { it }
 
   show: it => if is-same-kind {
     // set basic document metadata
@@ -389,5 +417,9 @@
     archive-creator(archive-indices, body)
   } else {
     body
+  }
+
+  if is-same-kind and sys-is-html-target {
+    bib.references-if-needed()
   }
 }
