@@ -499,6 +499,34 @@
 
 // == Dirac braket notations
 
+/// Round bra: pbra(u)  →  (u|
+#let pbra(..args) = {
+  let contents = args.pos().join($,$)
+  $lr(paren.l contents|)$
+}
+
+/// Round ket: pket(v)  →  |v)
+#let pket(..args) = {
+  let contents = args.pos().join($,$)
+  $lr(|contents paren.r)$
+}
+
+/// Round braket. Examples:
+/// - pbraket(a)        →  (a|a)
+/// - pbraket(u, v)     →  (u|v)
+/// - pbraket(u, A, v)  →  (u|A|v)
+#let pbraket(..args) = {
+  let bra = args.pos().at(0, default: none)
+  let ket = args.pos().at(-1, default: bra)
+
+  if args.pos().len() <= 2 {
+    $ lr(paren.l bra#h(0pt)mid(|)#h(0pt)ket paren.r) $
+  } else {
+    let middle = args.pos().at(1)
+    $ lr(paren.l bra#h(0pt)mid(|)#h(0pt)middle#h(0pt)mid(|)#h(0pt)ket paren.r) $
+  }
+}
+
 /// Dirac bra: bra(u)
 #let bra(..args) = {
   let contents = args.pos().join($,$)
